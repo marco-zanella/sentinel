@@ -90,7 +90,16 @@ Signing is configured in `android/app/build.gradle.kts`. It reads credentials fr
 1. `android/key.properties` (local development — gitignored)
 2. Environment variables `KEYSTORE_BASE64`, `KEY_ALIAS`, `KEY_PASSWORD`, `STORE_PASSWORD`, `STORE_FILE` (CI)
 
-CI runs on GitHub Actions and triggers on tags matching `v*`. It builds a signed `.aab` file, uploaded as a GitHub Actions artifact. Play Store upload is manual for now.
+CI runs on GitHub Actions and triggers on tags matching `v*` (e.g. `v1.2.3` → version code `10203`; each tag must be higher than the last). It builds two signed outputs, both kept as GitHub Actions artifacts:
+- `play` flavor `.aab` (no SMS) — **uploaded automatically to Google Play** by the Fastlane `deploy` lane
+- `full` flavor `.apk` (with SMS) — for sideloading
+
+Play upload settings:
+- Secret `PLAY_SERVICE_ACCOUNT_JSON` — service account key (if missing, the deploy step is skipped)
+- Variable `PLAY_TRACK` — currently `production` (default `internal`)
+- Variable `PLAY_RELEASE_STATUS` — default `completed`
+
+The service account needs release permissions on Sentinel in Play Console → Users and permissions. Permission changes can take hours to apply; meanwhile uploads fail with "The caller does not have permission".
 
 **Never commit `android/key.properties` or any keystore file.**
 
