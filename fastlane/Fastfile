@@ -9,4 +9,24 @@ platform :android do
     # Full sideload: APK with SMS permission
     sh "cd '#{project_root}' && flutter build apk --flavor full --dart-define=SMS_ENABLED=true --release"
   end
+
+  desc "Upload the Play Store AAB to Google Play"
+  lane :deploy do
+    project_root = File.expand_path('..', __dir__)
+    upload_to_play_store(
+      package_name: "io.github.marco_zanella.sentinel",
+      json_key: ENV.fetch("PLAY_JSON_KEY_PATH"),
+      aab: "#{project_root}/build/app/outputs/bundle/playRelease/app-play-release.aab",
+      # internal | alpha (closed testing) | beta (open testing) | production
+      track: ENV.fetch("PLAY_TRACK", "internal"),
+      # "draft" is required while the app has never been published on Play;
+      # switch to "completed" afterwards to roll out automatically.
+      release_status: ENV.fetch("PLAY_RELEASE_STATUS", "completed"),
+      # Store listing (texts, screenshots) is managed in Play Console, not here.
+      skip_upload_metadata: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
 end
