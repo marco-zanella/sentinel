@@ -157,6 +157,7 @@ Suggested order:
 - Services (location, background, delivery) in `lib/services/`
 - No business logic in UI files
 - Write at least a basic test for the priority fallback logic
+- Commit messages and code comments in English (conventional commits, e.g. `fix: ...`, `ci: ...`)
 
 ---
 
